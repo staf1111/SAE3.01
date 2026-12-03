@@ -1,6 +1,6 @@
 <?php
 $stats             = $stats ?? [];
-$connexionsParJour = $connexionsParJour ?? []; // valeurs par défaut provisoires pour éviter les erreurs de VS Code
+$connexionsParJour = $connexionsParJour ?? []; 
 $comptesParRole    = $comptesParRole ?? [];
 $compte_connexion_echoue = $compte_connexion_echoue ?? [];
 ?>
@@ -30,7 +30,7 @@ $compte_connexion_echoue = $compte_connexion_echoue ?? [];
     <div class="carte-stat">
         <span class="carte-label">Comptes actifs</span>
         <span class="carte-valeur"><?= number_format($stats['comptes_actifs'], 0, ',', ' ') ?></span>
-        <span class="carte-info vert"> <?= $stats['nouveaux_mois'] ?> ce mois</span>
+        <span class="carte-info vert">comptes en activité</span>
     </div>
 
     <div class="carte-stat">
@@ -42,7 +42,7 @@ $compte_connexion_echoue = $compte_connexion_echoue ?? [];
     <div class="carte-stat">
         <span class="carte-label">Échecs de connexion (24 h)</span>
         <span class="carte-valeur"><?= $stats['echecs_24h'] ?></span>
-        <span class="carte-info rouge"><?= $stats['comptes_bloques'] ?> comptes bloqués</span>
+        <span class="carte-info rouge"><?= $stats['comptes_bloques'] ?> comptes désactivés</span>
     </div>
 
     <div class="carte-stat">
@@ -52,14 +52,13 @@ $compte_connexion_echoue = $compte_connexion_echoue ?? [];
     </div>
 </div>
 
-
 <?php
-$maxJour  = max($connexionsParJour);
-$maxRole  = max($comptesParRole);
+$maxJour  = max(1, max($connexionsParJour ?: [0]));
+$maxRole  = max(1, max($comptesParRole ?: [0]));
 ?>
 <div class="graphiques">
 
-    <!-- Connexions par jour -->
+    
     <div class="panneau">
         <h2 class="panneau-titre">Connexions par jour</h2>
         <div class="diagramme">
@@ -73,7 +72,6 @@ $maxRole  = max($comptesParRole);
         </div>
     </div>
 
-
     <div class="panneau">
         <h2 class="panneau-titre">Comptes par rôle</h2>
         <?php foreach ($comptesParRole as $role => $nombre): ?>
@@ -86,9 +84,6 @@ $maxRole  = max($comptesParRole);
             </div>
         <?php endforeach; ?>
     </div>
-
-
-
 
 </div>
 
@@ -106,9 +101,9 @@ $maxRole  = max($comptesParRole);
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($compte_connexion_echoue as $email => $info): ?>
+            <?php foreach ($compte_connexion_echoue as $info): ?>
                 <tr>
-                    <td class="compte"><?= htmlspecialchars($email) ?></td>
+                    <td class="compte"><?= htmlspecialchars($info['compte'] ?? 'inconnu') ?></td>
                     <td><?= htmlspecialchars($info['ip']) ?></td>
                     <td><?= $info['tentatives'] ?></td>
                     <td><?= htmlspecialchars($info['derniere_tentative']) ?></td>

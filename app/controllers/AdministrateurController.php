@@ -2,57 +2,25 @@
 class AdministrateurController
 {
 
-    public function statistiques(): void
-    {
+    public function statistiques(): void {
+    require_once __DIR__ . '/../models/Statistique.php';
+    require_once __DIR__ . '/../models/Rgpd.php';
 
-        $stats = [
-            'comptes_actifs'  => 1284,
-            'nouveaux_mois'   => 57,
-            'connexions_jour' => 212,
-            'moyenne_jour'    => 185,
-            'echecs_24h'      => 17,
-            'comptes_bloques' => 2,
-            'a_anonymiser'    => 12,
-        ];
-        $connexionsParJour = [
-            17 => 160,
-            18 => 172,
-            19 => 60,
-            20 => 48,
-            21 => 190,
-            22 => 205,
-            23 => 198,
-            24 => 188,
-            25 => 176,
-            26 => 55,
-            27 => 41,
-            28 => 214,
-            29 => 221,
-            30 => 212
-        ];
-        $comptesParRole = ['Participants' => 1104, 'Enseignants-chercheurs' => 118, 'Administrateurs' => 4];
-        $compte_connexion_echoue = [];
+    $stats = [
+        'comptes_actifs'   => Statistique::getComptesActifs(),
+        'connexions_jour'  => Statistique::getComptesActifsToday(),
+        'moyenne_jour'     => Statistique::getMoyenneConnexions(),
+        'echecs_24h'       => Statistique::getConnexionEchec(),
+        'comptes_bloques'  => Statistique::getComptesDesactives(),
+        'a_anonymiser' => count(Rgpd::recupererDemande()),
+    ];
+    $connexionsParJour       = Statistique::getConnexionsParJour();
+    $comptesParRole          = Statistique::getComptesParRole();
+    $compte_connexion_echoue = Statistique::getEchecsRecents();
 
-        $currentPage = 'statistiques';
-        $contentView = __DIR__ . '/../views/administrateur/admin_statistiques.php';
-        require __DIR__ . '/../views/layout.php';
-    }
-
-    public function parametres(): void
-    {
-
-        $parametres = [
-            'nom_application'           => 'Gestion des expérimentations',
-            'email_contact'             => 'experimentations@univ-lemans.fr',
-            'delai_annulation_heures'   => 24,
-            'nb_max_inscriptions_simultanees' => 5,
-            'duree_session_defaut_minutes'    => 30,
-            'taille_max_document_mo'    => 10,
-        ];
-
-        $currentPage = 'parametres';
-        $contentView = __DIR__ . '/../views/administrateur/admin_parametres.php';
-        require __DIR__ . '/../views/layout.php';
+    $currentPage = 'statistiques';
+    $contentView = __DIR__ . '/../views/administrateur/admin_statistiques.php';
+    require __DIR__ . '/../views/layout.php';
     }
 
     public function journaux(): void
