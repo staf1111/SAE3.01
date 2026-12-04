@@ -1,5 +1,4 @@
 <?php
-// Valeurs par défaut (évitent les avertissements de VS Code)
 $chiffres     = $chiffres ?? [];
 $raccourcis   = $raccourcis ?? [];
 $demandesRgpd = $demandesRgpd ?? [];
@@ -8,7 +7,6 @@ $modeles      = $modeles ?? [];
 ?>
 <link rel="stylesheet" href="<?= BASE_URL ?>/css/administrateur_css/dashboard.css">
 
-<!-- ========== EN-TÊTE ========== -->
 <div class="page-head">
   <div>
     <h1>Tableau de bord</h1>
@@ -29,7 +27,6 @@ $modeles      = $modeles ?? [];
   </div>
 </div>
 
-<!-- ========== CHIFFRES CLÉS ========== -->
 <div class="grid g4">
   <?php foreach ($chiffres as $chiffre): ?>
     <div class="card kpi">
@@ -40,7 +37,6 @@ $modeles      = $modeles ?? [];
   <?php endforeach; ?>
 </div>
 
-<!-- ========== ACCÈS RAPIDES ========== -->
 <div class="card bloc-raccourcis">
   <h2>Gestion de l'application</h2>
   <div class="raccourcis">
@@ -55,7 +51,6 @@ $modeles      = $modeles ?? [];
 
 <div class="grid g-main">
 
-  <!-- ========== SÉCURITÉ ========== -->
   <div class="card">
     <h2>
       Derniers événements de sécurité
@@ -63,47 +58,68 @@ $modeles      = $modeles ?? [];
     </h2>
     <table>
       <tr>
-        <th>Heure</th>
+        <th>Date</th>
         <th>Événement</th>
         <th>État</th>
       </tr>
+      <?php if (empty($evenements)): ?>
+        <tr>
+          <td colspan="3" class="muted">Aucun événement récent.</td>
+        </tr>
+      <?php endif; ?>
       <?php foreach ($evenements as $e): ?>
         <tr>
-          <td><?= htmlspecialchars($e['heure']) ?></td>
-          <td><?= htmlspecialchars($e['texte']) ?></td>
-          <td><span class="tag <?= $e['couleur'] ?>"><?= htmlspecialchars($e['etat']) ?></span></td>
+          <td><?= htmlspecialchars($e['derniere_tentative']) ?></td>
+          <td><?= htmlspecialchars($e['compte'] ?? 'inconnu') ?> (<?= htmlspecialchars($e['ip']) ?>) : <?= (int) $e['tentatives'] ?> échec(s)</td>
+          <td><span class="tag <?= $e['etat'] == 'OK' ? 'tag-green' : 'tag-red' ?>"><?= htmlspecialchars($e['etat']) ?></span></td>
         </tr>
       <?php endforeach; ?>
     </table>
   </div>
 
-  <!-- ========== RGPD ========== -->
   <div class="card" id="rgpd">
     <h2>Demandes RGPD en attente</h2>
+    <?php if (empty($demandesRgpd)): ?>
+      <p class="muted">Aucune demande en attente.</p>
+    <?php endif; ?>
+
     <?php foreach ($demandesRgpd as $d): ?>
       <div class="list-row">
-        <span class="avatar"><?= htmlspecialchars(mb_substr($d['nom'], 0, 1)) ?></span>
+        <span class="avatar"><?= htmlspecialchars(mb_substr($d['prenom'], 0, 1)) ?></span>
         <div class="grow">
-          <strong><?= htmlspecialchars($d['nom']) ?></strong>
-          <span class="muted"><?= htmlspecialchars($d['type']) ?> · <?= htmlspecialchars($d['date']) ?></span>
+          <strong><?= htmlspecialchars($d['prenom'] . ' ' . $d['nom']) ?></strong>
+          <span class="muted"><?= htmlspecialchars($d['email']) ?> · en attente depuis <?= (int) $d['jours_attente'] ?> j</span>
         </div>
-        <!-- À relier plus tard à ps_traiter_demande_suppression -->
-        <form method="post" class="actions-rgpd">
-          <button type="submit" name="traiter" value="1" class="btn btn-icone green" title="Traiter la demande" aria-label="Traiter la demande de <?= htmlspecialchars($d['nom']) ?>">✔</button>
-          <button type="submit" name="rejeter" value="1" class="btn btn-icone red" title="Rejeter la demande" aria-label="Rejeter la demande de <?= htmlspecialchars($d['nom']) ?>">✖</button>
-        </form>
+
+        <button type="button" class="btn btn-icone green" popovertarget="accepter-<?= (int) $d['id_demande'] ?>" aria-label="Accepter la demande">✔</button>
+        <button type="button" class="btn btn-icone red" popovertarget="refuser-<?= (int) $d['id_demande'] ?>" aria-label="Refuser la demande">✖</button>
+
+        <div popover id="accepter-<?= (int) $d['id_demande'] ?>" class="confirmation">
+          <p>Accepter la demande de <?= htmlspecialchars($d['prenom'] . ' ' . $d['nom']) ?> ? Son compte sera anonymisé définitivement.</p>
+          <form method="post" class="actions-confirmation">
+            <input type="hidden" name="id_demande" value="<?= (int) $d['id_demande'] ?>">
+            <button type="button" class="btn" popovertarget="accepter-<?= (int) $d['id_demande'] ?>" popovertargetaction="hide">Annuler</button>
+            <button type="submit" name="decision_rgpd" value="accepter" class="btn btn-danger">Accepter et anonymiser</button>
+          </form>
+        </div>
+
+        <div popover id="refuser-<?= (int) $d['id_demande'] ?>" class="confirmation">
+          <p>Refuser la demande de <?= htmlspecialchars($d['prenom'] . ' ' . $d['nom']) ?> ?</p>
+          <form method="post" class="actions-confirmation">
+            <input type="hidden" name="id_demande" value="<?= (int) $d['id_demande'] ?>">
+            <button type="button" class="btn" popovertarget="refuser-<?= (int) $d['id_demande'] ?>" popovertargetaction="hide">Annuler</button>
+            <button type="submit" name="decision_rgpd" value="refuser" class="btn btn-navy">Refuser</button>
+          </form>
+        </div>
       </div>
     <?php endforeach; ?>
   </div>
 
 </div>
 
-<!-- ========== MODÈLES GLOBAUX ========== -->
-<div class="card">
-  <h2>
-    Modèles globaux d'expérimentations
-    <a href="#" class="voir-tout">+ nouveau modèle</a>
-  </h2>
+<div class="card" id="modeles">
+  <h2>Modèles globaux d'expérimentations</h2>
+
   <table>
     <tr>
       <th>Modèle</th>
@@ -112,13 +128,28 @@ $modeles      = $modeles ?? [];
     </tr>
     <?php foreach ($modeles as $m): ?>
       <tr>
-        <td><?= htmlspecialchars($m['titre']) ?></td>
-        <td><?= (int) $m['utilisations'] ?> expérimentations</td>
+        <td><?= htmlspecialchars($m['titre_modele']) ?></td>
+        <td><?= (int) $m['utilisations'] ?> expérimentation(s)</td>
         <td>
-          <a href="#" class="btn">Modifier</a>
-          <a href="#" class="btn btn-danger">Supprimer</a>
+          <button type="button" class="btn btn-danger" popovertarget="supprimer-<?= (int) $m['id_modele'] ?>">Supprimer</button>
+
+          <div popover id="supprimer-<?= (int) $m['id_modele'] ?>" class="confirmation">
+            <p>Supprimer le modèle « <?= htmlspecialchars($m['titre_modele']) ?> » ? Cette action est définitive.</p>
+
+            <form method="post" class="actions-confirmation">
+              <input type="hidden" name="id_modele" value="<?= (int) $m['id_modele'] ?>">
+              <button type="button" class="btn" popovertarget="supprimer-<?= (int) $m['id_modele'] ?>" popovertargetaction="hide">Annuler</button>
+              <button type="submit" name="supprimer_modele" class="btn btn-danger">Supprimer</button>
+            </form>
+          </div>
         </td>
       </tr>
     <?php endforeach; ?>
   </table>
+
+  <form method="post" class="form-modele">
+    <input type="text" name="titre" placeholder="Titre du nouveau modèle" required>
+    <input type="text" name="description" placeholder="Description (facultatif)">
+    <button type="submit" name="creer_modele" class="btn btn-accent">+ Ajouter</button>
+  </form>
 </div>

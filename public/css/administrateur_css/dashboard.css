@@ -124,3 +124,25 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.confirmation {
+  max-width: 400px;
+  padding: 24px;
+  border: none;
+  border-radius: 12px;
+}
+
+.confirmation::backdrop {
+  background: rgba(20, 27, 52, 0.5);
+}
+
+.confirmation p {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.actions-confirmation {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

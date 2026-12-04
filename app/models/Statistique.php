@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 
 require_once __DIR__ . '/BaseDeDonnees.php';
@@ -25,15 +25,17 @@ class Statistique
         return $requete->fetchAll(PDO::FETCH_KEY_PAIR);
     }
 
-    public static function getComptesActifsToday(){
-        $bdd= BaseDeDonnees::getConnexion();
-        $requete=$bdd->query("SELECT COUNT(DISTINCT(JOURNAL.id_utilisateur)) FROM JOURNAL INNER JOIN UTILISATEUR on 
+    public static function getComptesActifsToday()
+    {
+        $bdd = BaseDeDonnees::getConnexion();
+        $requete = $bdd->query("SELECT COUNT(DISTINCT(JOURNAL.id_utilisateur)) FROM JOURNAL INNER JOIN UTILISATEUR on 
         JOURNAL.id_utilisateur = UTILISATEUR.id_utilisateur
         WHERE statut_compte = 'actif' and DATE(date_debut_connexion) = CURDATE()");
         return $requete->fetchColumn();
     }
 
-    public static function getConnexionEchec(){
+    public static function getConnexionEchec()
+    {
         $bdd = BaseDeDonnees::getConnexion();
         $requete = $bdd->query("SELECT COUNT(*)
         FROM JOURNAL
@@ -41,15 +43,13 @@ class Statistique
         AND date_debut_connexion >= NOW() - INTERVAL 24 HOUR
         ");
         return $requete->fetchColumn();
-    
-
     }
 
 
-public static function getEchecsRecents()
-{
-    $bdd = BaseDeDonnees::getConnexion();
-    $requete = $bdd->query("
+    public static function getEchecsRecents()
+    {
+        $bdd = BaseDeDonnees::getConnexion();
+        $requete = $bdd->query("
         SELECT u.email AS compte,
                j.adresse_ip AS ip,
                COUNT(*) AS tentatives,
@@ -66,51 +66,55 @@ public static function getEchecsRecents()
         ORDER BY MAX(j.date_debut_connexion) DESC
         LIMIT 5
     ");
-    return $requete->fetchAll();
-}
+        return $requete->fetchAll();
+    }
 
 
 
-public static function getComptesDesactives()
-{
-    $bdd = BaseDeDonnees::getConnexion();
-    $requete = $bdd->query("SELECT COUNT(*) FROM UTILISATEUR WHERE statut_compte = 'désactivé'");
-    return $requete->fetchColumn();
-}
+    public static function getComptesDesactives()
+    {
+        $bdd = BaseDeDonnees::getConnexion();
+        $requete = $bdd->query("SELECT COUNT(*) FROM UTILISATEUR WHERE statut_compte = 'désactivé'");
+        return $requete->fetchColumn();
+    }
 
 
-public static function getMoyenneConnexions()
-{
-    $bdd = BaseDeDonnees::getConnexion();
-    $requete = $bdd->query('
+    public static function getMoyenneConnexions()
+    {
+        $bdd = BaseDeDonnees::getConnexion();
+        $requete = $bdd->query('
         SELECT COALESCE(ROUND(COUNT(*) / COUNT(DISTINCT DATE(date_debut_connexion))), 0)
         FROM JOURNAL
         WHERE erreurs_connexion IS NULL
     ');
-    return $requete->fetchColumn();
-}
+        return $requete->fetchColumn();
+    }
 
-// connexions réussies des 14 derniers jours
-public static function getConnexionsParJour()
-{
-    $bdd = BaseDeDonnees::getConnexion();
-    $requete = $bdd->query('
+    // connexions réussies des 14 derniers jours
+    public static function getConnexionsParJour()
+    {
+        $bdd = BaseDeDonnees::getConnexion();
+        $requete = $bdd->query('
         SELECT DATE(date_debut_connexion) AS jour, COUNT(*) AS nombre
         FROM JOURNAL
         WHERE erreurs_connexion IS NULL
           AND date_debut_connexion >= CURDATE() - INTERVAL 13 DAY
         GROUP BY DATE(date_debut_connexion)
     ');
-    $connexions = $requete->fetchAll(PDO::FETCH_KEY_PAIR);
+        $connexions = $requete->fetchAll(PDO::FETCH_KEY_PAIR);
 
-    // on remplit les 14 jours, avec 0 pour les jours sans connexion
-    $resultat = [];
-    for ($i = 13; $i >= 0; $i--) {
-        $date = date('Y-m-d', strtotime("-$i day"));
-        $resultat[date('d', strtotime($date))] = $connexions[$date] ?? 0;
+        // on remplit les 14 jours, avec 0 pour les jours sans connexion
+        $resultat = [];
+        for ($i = 13; $i >= 0; $i--) {
+            $date = date('Y-m-d', strtotime("-$i day"));
+            $resultat[date('d', strtotime($date))] = $connexions[$date] ?? 0;
+        }
+        return $resultat;
     }
-    return $resultat;
+    public static function getNombreModelesGlobaux()
+    {
+        $bdd = BaseDeDonnees::getConnexion();
+        $requete = $bdd->query("SELECT COUNT(*) FROM MODELE WHERE type_modele = 'global'");
+        return $requete->fetchColumn();
+    }
 }
-}
-
-?>

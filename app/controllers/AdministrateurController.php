@@ -2,25 +2,26 @@
 class AdministrateurController
 {
 
-    public function statistiques(): void {
-    require_once __DIR__ . '/../models/Statistique.php';
-    require_once __DIR__ . '/../models/Rgpd.php';
+    public function statistiques(): void
+    {
+        require_once __DIR__ . '/../models/Statistique.php';
+        require_once __DIR__ . '/../models/Rgpd.php';
 
-    $stats = [
-        'comptes_actifs'   => Statistique::getComptesActifs(),
-        'connexions_jour'  => Statistique::getComptesActifsToday(),
-        'moyenne_jour'     => Statistique::getMoyenneConnexions(),
-        'echecs_24h'       => Statistique::getConnexionEchec(),
-        'comptes_bloques'  => Statistique::getComptesDesactives(),
-        'a_anonymiser' => count(Rgpd::recupererDemande()),
-    ];
-    $connexionsParJour       = Statistique::getConnexionsParJour();
-    $comptesParRole          = Statistique::getComptesParRole();
-    $compte_connexion_echoue = Statistique::getEchecsRecents();
+        $stats = [
+            'comptes_actifs'   => Statistique::getComptesActifs(),
+            'connexions_jour'  => Statistique::getComptesActifsToday(),
+            'moyenne_jour'     => Statistique::getMoyenneConnexions(),
+            'echecs_24h'       => Statistique::getConnexionEchec(),
+            'comptes_bloques'  => Statistique::getComptesDesactives(),
+            'a_anonymiser' => count(Rgpd::recupererDemande()),
+        ];
+        $connexionsParJour       = Statistique::getConnexionsParJour();
+        $comptesParRole          = Statistique::getComptesParRole();
+        $compte_connexion_echoue = Statistique::getEchecsRecents();
 
-    $currentPage = 'statistiques';
-    $contentView = __DIR__ . '/../views/administrateur/admin_statistiques.php';
-    require __DIR__ . '/../views/layout.php';
+        $currentPage = 'statistiques';
+        $contentView = __DIR__ . '/../views/administrateur/admin_statistiques.php';
+        require __DIR__ . '/../views/layout.php';
     }
 
     public function journaux(): void
@@ -242,51 +243,101 @@ class AdministrateurController
     }
     public function dashboard(): void
     {
+        require_once __DIR__ . '/../models/Statistique.php';
+        require_once __DIR__ . '/../models/Rgpd.php';
+        require_once __DIR__ . '/../models/ModelesGlobaux.php';
 
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            if (isset($_POST['creer_modele']) && trim($_POST['titre'] ?? '') != '') {
+                Modele::creer(trim($_POST['titre']), trim($_POST['description'] ?? ''), $_SESSION['id_utilisateur']);
+                $_SESSION['message'] = ['type' => 'succes', 'texte' => 'Modèle créé.'];
+            }
+            if (isset($_POST['supprimer_modele'])) {
+                if (Modele::supprimer($_POST['id_modele'])) {
+                    $_SESSION['message'] = ['type' => 'succes', 'texte' => 'Modèle supprimé.'];
+                } else {
+                    $_SESSION['message'] = ['type' => 'erreur', 'texte' => 'Ce modèle est utilisé par une expérimentation : impossible de le supprimer.'];
+                }
+            }
+            if (isset($_POST['decision_rgpd'])) {
+                $decision = $_POST['decision_rgpd'] == 'accepter' ? 'traitée' : 'rejetée';
+                try {
+                    Rgpd::traiterDemande($_POST['id_demande'], $_SESSION['id_utilisateur'], $decision);
+                    $texte = $decision == 'traitée' ? 'Demande acceptée : le compte a été anonymisé.' : 'Demande refusée.';
+                    $_SESSION['message'] = ['type' => 'succes', 'texte' => $texte];
+                } catch (PDOException $e) {
+                    $_SESSION['message'] = ['type' => 'erreur', 'texte' => $e->errorInfo[2] ?? 'Erreur lors du traitement.'];
+                }
+            }
+            header('Location: ' . BASE_URL . '/index.php?page=admin-dashboard');
+            exit;
+        }
 
+        $message = $_SESSION['message'] ?? null;
+        unset($_SESSION['message']);
+
+        $demandesRgpd = Rgpd::recupererDemande();
 
         $chiffres = [
-            ['valeur' => '1 284', 'texte' => 'Comptes actifs',              'detail' => '+57 ce mois',         'couleur' => 'green'],
-            ['valeur' => '17',    'texte' => 'Échecs de connexion (24 h)',  'detail' => '2 comptes bloqués',   'couleur' => 'red'],
-            ['valeur' => '12',    'texte' => 'Demandes RGPD à traiter',     'detail' => 'suppression / anonymisation', 'couleur' => 'red'],
-            ['valeur' => '6',     'texte' => 'Modèles globaux',             'detail' => "d'expérimentations",  'couleur' => ''],
+            [
+                'valeur'  => Statistique::getComptesActifs(),
+                'texte'   => 'Comptes actifs',
+                'detail'  => 'comptes en activité',
+                'couleur' => 'green',
+            ],
+            [
+                'valeur'  => Statistique::getConnexionEchec(),
+                'texte'   => 'Échecs de connexion (24 h)',
+                'detail'  => Statistique::getComptesDesactives() . ' comptes désactivés',
+                'couleur' => 'red',
+            ],
+            [
+                'valeur'  => count($demandesRgpd),
+                'texte'   => 'Demandes RGPD à traiter',
+                'detail'  => 'suppression / anonymisation',
+                'couleur' => 'red',
+            ],
+            [
+                'valeur'  => Statistique::getNombreModelesGlobaux(),
+                'texte'   => 'Modèles globaux',
+                'detail'  => "d'expérimentations",
+                'couleur' => '',
+            ],
         ];
 
-
         $raccourcis = [
-            ['titre' => 'Comptes utilisateurs',  'texte' => 'Créer, modifier ou supprimer un compte',   'lien' => BASE_URL . '/index.php?page=admin-utilisateurs'],
-            ['titre' => 'Rôles et permissions',  'texte' => 'Attribuer les rôles et régler les droits',  'lien' => BASE_URL . '/index.php?page=admin-utilisateurs#permissions'],
-            ['titre' => 'Paramètres',            'texte' => "Règles d'inscription, rétributions",        'lien' => BASE_URL . '/index.php?page=admin-parametres'],
-            ['titre' => 'Applications externes', 'texte' => 'Connexion à LimeSurvey',                    'lien' => BASE_URL . '/index.php?page=admin-parametres#limesurvey'],
+            ['titre' => 'Comptes utilisateurs',  'texte' => 'Créer, modifier ou supprimer un compte',    'lien' => BASE_URL . '/index.php?page=admin-utilisateurs'],
+            ['titre' => 'Rôles et permissions',  'texte' => 'Attribuer les rôles et régler les droits',   'lien' => BASE_URL . '/index.php?page=admin-utilisateurs#permissions'],
+            ['titre' => 'Paramètres',            'texte' => "Règles d'inscription, rétributions",         'lien' => BASE_URL . '/index.php?page=admin-parametres'],
+            ['titre' => 'Applications externes', 'texte' => 'Connexion à LimeSurvey',                     'lien' => BASE_URL . '/index.php?page=admin-parametres#limesurvey'],
             ['titre' => "Journaux d'activité",   'texte' => 'Consulter les connexions et actions (logs)', 'lien' => BASE_URL . '/index.php?page=admin-journaux'],
-            ['titre' => 'Modèles globaux',       'texte' => "Gérer les modèles d'expérimentations",       'lien' => '#'],
+            ['titre' => 'Modèles globaux',       'texte' => "Gérer les modèles d'expérimentations",       'lien' => '#modeles'],
             ['titre' => 'Conformité RGPD',       'texte' => 'Consentements, anonymisation, archivage',    'lien' => '#rgpd'],
             ['titre' => 'Statistiques',          'texte' => "Activité de l'application",                  'lien' => BASE_URL . '/index.php?page=admin-statistiques'],
         ];
 
+        $evenements = Statistique::getEchecsRecents();
 
-        $demandesRgpd = [
-            ['nom' => 'Tom Nguyen',    'type' => 'Suppression du compte', 'date' => '25 nov.'],
-            ['nom' => 'Manon Laurent', 'type' => 'Anonymisation',         'date' => '24 nov.'],
-            ['nom' => 'Enzo David',    'type' => 'Suppression du compte', 'date' => '22 nov.'],
-        ];
-
-
-        $evenements = [
-            ['heure' => '08:31', 'texte' => 'tom.nguyen@exemple.fr : 5 mots de passe incorrects', 'etat' => 'Compte bloqué', 'couleur' => 'tag-red'],
-            ['heure' => '03:12', 'texte' => '185.220.101.7 : 12 tentatives « admin »',            'etat' => 'IP bloquée',    'couleur' => 'tag-red'],
-            ['heure' => '02:00', 'texte' => 'Anonymisation automatique de 4 comptes',            'etat' => 'Succès',        'couleur' => 'tag-green'],
-        ];
-
-
-        $modeles = [
-            ['titre' => 'Étude oculométrique standard',   'utilisations' => 8],
-            ['titre' => 'Test de perception auditive',    'utilisations' => 5],
-            ['titre' => 'Questionnaire de satisfaction',  'utilisations' => 12],
-        ];
+        $modeles = Modele::getGlobaux();
 
         $currentPage = 'dashboard';
         $contentView = __DIR__ . '/../views/administrateur/admin_dashboard.php';
+        require __DIR__ . '/../views/layout.php';
+    }
+    public function parametres(): void
+    {
+        $parametres = [
+            'nom_application'                 => 'Gestion des expérimentations',
+            'email_contact'                   => 'experimentations@univ-lemans.fr',
+            'delai_annulation_heures'         => 24,
+            'nb_max_inscriptions_simultanees' => 5,
+            'duree_session_defaut_minutes'    => 30,
+            'taille_max_document_mo'          => 10,
+        ];
+
+
+        $currentPage = 'parametres';
+        $contentView = __DIR__ . '/../views/administrateur/admin_parametres.php';
         require __DIR__ . '/../views/layout.php';
     }
 }
