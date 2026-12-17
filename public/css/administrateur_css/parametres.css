@@ -239,3 +239,22 @@ main {
     width: 14px;
     height: 14px;
 }
+
+.entete-param {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bouton-enregistrer {
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.champ-param input[type="number"],
+.champ-param input[type="email"],
+.champ-param input[type="url"] {
+  width: 100%;
+  box-sizing: border-box;
+}

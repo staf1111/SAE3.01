@@ -236,3 +236,17 @@ main {
     color: #C9CEDB;
     cursor: default;
 }
+
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.barre-filtres button.page-btn {
+  cursor: pointer;
+  font: inherit;
+}

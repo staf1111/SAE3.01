@@ -345,3 +345,79 @@ main {
     background: #E7F6EC;
     border-color: #BFE6CB;
 }
+
+.new-users {
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+button.bouton-icone {
+  border: none;
+  cursor: pointer;
+}
+
+.pastille + .pastille {
+  margin-left: 4px;
+}
+
+.confirmation {
+  border: 1px solid #E2E5EE;
+  border-radius: 12px;
+  padding: 24px;
+  width: min(440px, 90vw);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+}
+
+.confirmation::backdrop {
+  background: rgba(15, 23, 42, 0.35);
+}
+
+.confirmation h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.confirmation p {
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.actions-confirmation {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.form-utilisateur {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-utilisateur label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.form-utilisateur input,
+.form-utilisateur select {
+  padding: 9px 12px;
+  border: 1px solid #E2E5EE;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.ligne-role-popover {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #EEF0F4;
+}
+
+.ligne-role-popover button {
+  cursor: pointer;
+}
