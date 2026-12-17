@@ -25,8 +25,7 @@ $debut = $debut ?? 0;
 </div>
 
 <form method="get" action="index.php" class="barre-filtres">
-    <input type="hidden" name="c" value="administrateur">
-    <input type="hidden" name="a" value="journaux">
+    <input type="hidden" name="page" value="admin-journaux">
 
     <div class="recherche">
         <img src="<?= BASE_URL ?>/images/chercher.png" alt="" class="icone-recherche">
@@ -45,7 +44,7 @@ $debut = $debut ?? 0;
 
 <div class="filtres">
     <?php foreach ($filtres as $cle => $filtre): ?>
-        <a href="index.php?c=administrateur&a=journaux&filtre=<?= $cle ?>"
+        <a href="<?= lien('admin-journaux') ?>&filtre=<?= $cle ?>"
             class="filtre <?= $cle === $filtreActif ? 'actif' : '' ?>">
             <?= $filtre['label'] ?> (<?= number_format($filtre['nombre'], 0, ',', ' ') ?>)
         </a>
@@ -92,7 +91,7 @@ $debut = $debut ?? 0;
             <?= $debut + 1 ?>–<?= $debut + count($journauxPage) ?> sur <?= $total ?> aujourd'hui
         </span>
 
-        <?php $lien = "index.php?c=administrateur&a=journaux&filtre=$filtreActif&page="; ?>
+        <?php $lien = lien('admin-journaux') . '&filtre=' . $filtreActif . '&p='; ?>
         <div class="pagination">
             <?php if ($page > 1): ?>
                 <a href="<?= $lien . ($page - 1) ?>" class="page-btn">Précédent</a>

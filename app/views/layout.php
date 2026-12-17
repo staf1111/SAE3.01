@@ -9,7 +9,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$navigation = require __DIR__ . '/../controllers/navigation.php';
+$navigation = require __DIR__ . '/../controllers/Navigation.php';
 $role = $_SESSION['role'] ?? '';
 $liens = $navigation[$role] ?? [];
 
@@ -31,7 +31,7 @@ if (!isset($badges)) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= BASE_URL ?>/css/NavBar.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/css/pages.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/Pages.css">
     <?php if ($role == 'participant'): ?>
         <link rel="stylesheet" href="<?= BASE_URL ?>/css/participant.css">
     <?php endif; ?>

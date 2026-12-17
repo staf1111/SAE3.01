@@ -28,10 +28,24 @@ class AuthController
 
         $erreur = null;
 
+        // valeurs remises dans le formulaire quand on clique sur l'œil
+        $email = '';
+        $motDePasseAffiche = '';
+        $mdpVisible = false;
+
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $email = trim($_POST['email'] ?? '');
             $motDePasse = $_POST['mot_de_passe'] ?? '';
             $ip = $_SERVER['REMOTE_ADDR'];
+
+            // clic sur l'œil (sans JavaScript) : on ne se connecte pas,
+            // on réaffiche le formulaire avec le mot de passe visible ou caché
+            if (isset($_POST['oeil'])) {
+                $mdpVisible = ($_POST['oeil'] == 'afficher');
+                $motDePasseAffiche = $motDePasse;
+                require __DIR__ . '/../views/page_en_commun/connexion.php';
+                return;
+            }
 
             $utilisateur = Utilisateur::getParEmail($email);
 
@@ -40,6 +54,10 @@ class AuthController
             if ($utilisateur == false) {
                 Journal::ajouter($ip, null, 'Identifiant inconnu');
                 $erreur = 'Adresse e-mail ou mot de passe incorrect.';
+            } elseif (Journal::nbEchecsRecents($utilisateur['id_utilisateur']) >= 5) {
+                // anti force brute : après 5 erreurs, le compte est bloqué 15 minutes
+                Journal::ajouter($ip, $utilisateur['id_utilisateur'], 'Trop de tentatives');
+                $erreur = 'Trop de tentatives. Réessayez dans 15 minutes.';
             } elseif (!password_verify($motDePasse, $utilisateur['mot_de_passe'])) {
                 Journal::ajouter($ip, $utilisateur['id_utilisateur'], 'Mot de passe incorrect');
                 $erreur = 'Adresse e-mail ou mot de passe incorrect.';

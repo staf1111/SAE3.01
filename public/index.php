@@ -1,8 +1,9 @@
 <?php
 session_start();
 
-// adresse du dossier public dans XAMPP (http://localhost/SAE3.01/public)
-define('BASE_URL', '/SAE3.01/public');
+// adresse du dossier public, lue dans config.php
+$config = require __DIR__ . '/../config.php';
+define('BASE_URL', $config['base_url']);
 
 require_once __DIR__ . '/../app/controllers/AuthController.php';
 require_once __DIR__ . '/../app/controllers/EnseignantController.php';
