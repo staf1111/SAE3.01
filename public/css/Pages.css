@@ -457,3 +457,493 @@ h1 .tag {
   margin: 0;
   font-weight: 600;
 }
+/* ===== Ajouts : pages enseignant (formulaires, créneaux, participants...) ===== */
+/* tout commence par .espace-enseignant (classe de <main> dans le layout) :
+   ces noms de classes existent aussi chez le participant et l'admin, on ne doit pas les changer */
+
+.espace-enseignant .texte-fonce {
+  color: #1a1d2e;
+}
+
+.espace-enseignant .tag-red {
+  background: #fdecea;
+  color: #b91c1c;
+}
+
+/* carte avec un espace en dessous quand plusieurs cartes sont empilées */
+.espace-enseignant .bloc {
+  margin-bottom: 16px;
+}
+
+/* texte d'aide sous un titre ou un champ */
+.espace-enseignant .aide {
+  color: #6b7280;
+  font-size: 12px;
+  margin: 6px 0 12px;
+}
+
+/* label lu par les lecteurs d'écran mais caché à l'écran */
+.espace-enseignant .cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* encadré d'information (brouillon...) */
+.espace-enseignant .encadre {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #e9edf8;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ----- Boutons en plus ----- */
+
+.espace-enseignant .btn-petit {
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+.espace-enseignant .btn-vert {
+  color: #15803d;
+}
+
+.espace-enseignant .btn:focus-visible,
+.espace-enseignant .champ:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* les boutons dans des formulaires restent sur une ligne */
+.espace-enseignant .tools form,
+.espace-enseignant .boutons-ligne {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.espace-enseignant .boutons-ligne {
+  flex-wrap: wrap;
+}
+
+/* ----- Formulaires ----- */
+
+.espace-enseignant .formulaire label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #444b63;
+}
+
+.espace-enseignant .formulaire h3 {
+  font-size: 13px;
+  color: var(--navy);
+  margin-top: 18px;
+}
+
+.espace-enseignant .champ {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #dfe3ee;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1d2e;
+  font: 500 13px "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.espace-enseignant textarea.champ {
+  resize: vertical;
+}
+
+.espace-enseignant .champ:disabled {
+  background: #f3f5fa;
+  color: #6b7280;
+}
+
+/* liste déroulante de filtre en haut des pages */
+.espace-enseignant .champ-petit {
+  width: auto;
+  max-width: 280px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+/* deux champs côte à côte */
+.espace-enseignant .ligne-champs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.espace-enseignant .formulaire > .btn,
+.espace-enseignant .formulaire .card > .btn {
+  margin-top: 16px;
+}
+
+/* boutons Annuler / Enregistrer en bas d'un formulaire */
+.espace-enseignant .boutons-formulaire {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* "Partir d'un modèle" en haut du formulaire de création */
+.espace-enseignant .bandeau-modele {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.espace-enseignant .bandeau-modele label {
+  margin: 0;
+}
+
+.espace-enseignant .bandeau-modele .champ {
+  flex: 1;
+  min-width: 200px;
+}
+
+.espace-enseignant .ajout-document {
+  margin-top: 12px;
+  padding-top: 4px;
+  border-top: 1px solid #e5e8f0;
+}
+
+/* ligne d'ajout d'un créneau : expérimentation | date | heure | places | bouton */
+.espace-enseignant .ligne-ajout {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 80px auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.espace-enseignant .ligne-ajout label {
+  margin-top: 0;
+}
+
+/* ----- Pop-up (popover, sans JavaScript) ----- */
+
+.espace-enseignant .fenetre[popover] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(440px, calc(100% - 32px));
+  height: fit-content;
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: 24px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: #1a1d2e;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  box-shadow: 0 20px 50px rgba(20, 30, 70, 0.25);
+}
+
+.espace-enseignant .fenetre::backdrop {
+  background: rgba(20, 30, 70, 0.35);
+}
+
+.espace-enseignant .fenetre h2 {
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+/* ----- Listes et tableaux ----- */
+
+.espace-enseignant td.petit {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* créneaux passés : en gris */
+.espace-enseignant .list-row.passe {
+  opacity: 0.7;
+}
+
+/* message non lu : petit trait rouge à gauche */
+.espace-enseignant .list-row.non-lu {
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+}
+
+.espace-enseignant .list-row .grow span {
+  display: block;
+}
+
+/* ligne entière cliquable (page Gérer) */
+.espace-enseignant .lien-ligne {
+  color: inherit;
+  text-decoration: none;
+}
+
+.espace-enseignant .lien-ligne:hover strong {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+/* carte chiffre cliquable (tableau de bord) */
+.espace-enseignant .lien-carte {
+  color: inherit;
+  text-decoration: none;
+}
+
+.espace-enseignant .lien-carte:hover {
+  border-color: var(--navy);
+}
+
+.espace-enseignant .voir-tout {
+  float: right;
+  color: var(--accent);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+/* ----- Petits écrans ----- */
+
+@media (max-width: 800px) {
+  .espace-enseignant .ligne-ajout,
+  .espace-enseignant .ligne-champs {
+    grid-template-columns: 1fr;
+  }
+
+  /* les tableaux larges défilent dans leur carte au lieu de déborder */
+  .espace-enseignant .card {
+    overflow-x: auto;
+  }
+
+  .espace-enseignant .tools {
+    flex-wrap: wrap;
+  }
+}
+
+/* barre sous le nombre (tableau des statistiques) */
+.espace-enseignant td .bar-dessous {
+  display: block;
+  width: 100%;
+  max-width: 140px;
+  margin-top: 6px;
+}
+
+/* tous les champs de la ligne d'ajout à la même hauteur */
+.espace-enseignant .ligne-ajout .champ {
+  height: 38px;
+}
+
+.espace-enseignant .list-row .grow a.lien {
+  font-size: 14px;
+}
+
+/* ===== Mon profil de l'enseignant : même présentation que le profil participant ===== */
+/* (copie des styles de participant.css, qui n'est chargé que pour le participant) */
+
+/* bandeau bleu avec les initiales */
+.espace-enseignant .profil-ens .bandeau {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 18px 22px;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 14px;
+}
+
+.espace-enseignant .profil-ens .bandeau .avatar {
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  background: var(--accent);
+  border-radius: 50%;
+  font-size: 1.1rem;
+}
+
+.espace-enseignant .profil-ens .bandeau-identite {
+  flex: 1;
+}
+
+.espace-enseignant .profil-ens .bandeau-identite h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.espace-enseignant .profil-ens .bandeau-identite p {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.espace-enseignant .profil-ens .bandeau-stats {
+  display: flex;
+  gap: 28px;
+  margin-right: 10px;
+  text-align: center;
+}
+
+.espace-enseignant .profil-ens .bandeau-stats strong {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.espace-enseignant .profil-ens .bandeau-stats span {
+  font-size: 0.65rem;
+  opacity: 0.8;
+}
+
+/* informations à gauche, équipes à droite */
+.espace-enseignant .profil-ens .profil-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 20px;
+  align-items: start;
+}
+
+.espace-enseignant .profil-ens .colonne-droite {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.espace-enseignant .profil-ens .carte {
+  padding: 20px 22px;
+  background: #fff;
+  border: 1px solid #e5e8f0;
+  border-radius: 12px;
+}
+
+.espace-enseignant .profil-ens .carte-titre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 0.95rem;
+}
+
+.espace-enseignant .profil-ens .titre-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: #fdecea;
+  border-radius: 8px;
+}
+
+.espace-enseignant .profil-ens .icone-titre,
+.espace-enseignant .profil-ens .icone-champ {
+  width: 14px;
+  height: 14px;
+}
+
+.espace-enseignant .profil-ens .grille {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+
+.espace-enseignant .profil-ens .pleine-largeur {
+  grid-column: 1 / -1;
+}
+
+.espace-enseignant .profil-ens .groupe label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+/* champ gris avec une icône (lecture seule) */
+.espace-enseignant .profil-ens .champ-profil {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  background: #f5f6f8;
+  border: 1px solid #e2e5ee;
+  border-radius: 8px;
+}
+
+.espace-enseignant .profil-ens .champ-profil input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: #141b34;
+  font-family: inherit;
+  font-size: 0.78rem;
+}
+
+/* ligne mot de passe : champ + bouton */
+.espace-enseignant .profil-ens .ligne-mdp {
+  display: flex;
+  gap: 10px;
+}
+
+.espace-enseignant .profil-ens .ligne-mdp .champ-profil {
+  flex: 1;
+}
+
+.espace-enseignant .profil-ens .btn-modifier {
+  padding: 0 22px;
+  background: #fff;
+  color: #c0281a;
+  font: 600 0.75rem "Plus Jakarta Sans", system-ui, sans-serif;
+  border: 1px solid #c0281a;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.espace-enseignant .profil-ens .btn-modifier:hover {
+  background: #fdf2f1;
+}
+
+.espace-enseignant .profil-ens .aide {
+  margin: 16px 0 0;
+}
+
+/* une équipe par ligne : nom puis laboratoire */
+.espace-enseignant .profil-ens .equipe {
+  padding: 10px 0;
+  border-top: 1px solid #e5e8f0;
+  font-size: 0.8rem;
+}
+
+.espace-enseignant .profil-ens .equipe:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.espace-enseignant .profil-ens .equipe span {
+  display: block;
+  margin-top: 2px;
+  color: #6b7280;
+  font-size: 0.7rem;
+}
+
+@media (max-width: 900px) {
+  .espace-enseignant .profil-ens .profil-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .espace-enseignant .profil-ens .bandeau {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .espace-enseignant .profil-ens .grille {
+    grid-template-columns: 1fr;
+  }
+}

@@ -18,6 +18,7 @@ $lienPage = BASE_URL . '/index.php?page=experimentations';
   <div class="tools">
     <span class="btn">Français ▾</span>
     <span class="btn">☾</span>
+    <a class="btn btn-accent" href="<?= BASE_URL ?>/index.php?page=nouvelle-experimentation">+ Nouvelle expérimentation</a>
   </div>
 </div>
 
@@ -31,7 +32,7 @@ $lienPage = BASE_URL . '/index.php?page=experimentations';
 </div>
 
 <?php if ($total == 0): ?>
-  <p class="muted">Vous n'avez pas encore d'expérimentation.</p>
+  <p class="muted">Vous n'avez pas encore d'expérimentation. Cliquez sur « + Nouvelle expérimentation » pour commencer.</p>
 <?php elseif (count($experimentations) == 0): ?>
   <p class="muted">Aucune expérimentation dans cette catégorie.</p>
 <?php endif; ?>
@@ -76,17 +77,26 @@ $lienPage = BASE_URL . '/index.php?page=experimentations';
         </div>
       </div>
 
-      <p class="muted">Prochain créneau : <b style="color:#1a1d2e"><?= $prochainCreneau ?></b></p>
+      <p class="muted">Prochain créneau : <b class="texte-fonce"><?= $prochainCreneau ?></b></p>
 
       <div class="exp-actions">
         <a class="btn btn-navy" href="<?= BASE_URL ?>/index.php?page=experimentation&id=<?= $exp['id_experimentation'] ?>">→ Gérer</a>
-        <a class="btn" href="#">Modifier</a>
-        <?php if ($exp['statut_experimentation'] == 'ouverte'): ?>
+        <?php if ($exp['statut_experimentation'] == 'brouillon' || $exp['statut_experimentation'] == 'ouverte'): ?>
+          <a class="btn" href="<?= BASE_URL ?>/index.php?page=modifier-experimentation&id=<?= $exp['id_experimentation'] ?>">Modifier</a>
+        <?php else: ?>
+          <span></span>
+        <?php endif; ?>
+        <?php if ($exp['statut_experimentation'] == 'brouillon'): ?>
+          <form method="post" action="<?= BASE_URL ?>/index.php?page=changer-statut">
+            <input type="hidden" name="id_experimentation" value="<?= $exp['id_experimentation'] ?>">
+            <button class="btn btn-full btn-accent" name="action" value="publier">Publier</button>
+          </form>
+        <?php elseif ($exp['statut_experimentation'] == 'ouverte'): ?>
           <form method="post" action="<?= BASE_URL ?>/index.php?page=changer-statut">
             <input type="hidden" name="id_experimentation" value="<?= $exp['id_experimentation'] ?>">
             <button class="btn btn-full" name="action" value="cloturer" onclick="return confirm('Clôturer cette expérimentation ? Les inscriptions seront fermées.')">Clôturer</button>
           </form>
-        <?php elseif ($exp['statut_experimentation'] != 'archivée'): ?>
+        <?php elseif ($exp['statut_experimentation'] == 'clôturée'): ?>
           <form method="post" action="<?= BASE_URL ?>/index.php?page=changer-statut">
             <input type="hidden" name="id_experimentation" value="<?= $exp['id_experimentation'] ?>">
             <button class="btn btn-full" name="action" value="archiver" onclick="return confirm('Archiver cette expérimentation ?')">Archiver</button>
@@ -95,4 +105,4 @@ $lienPage = BASE_URL . '/index.php?page=experimentations';
       </div>
     </article>
   <?php endforeach; ?>
-</div>
+</div>

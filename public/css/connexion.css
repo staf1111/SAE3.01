@@ -224,25 +224,8 @@
     font-size: 0.85rem;
 }
 
-/* bouton œil : on enlève le style par défaut d'un bouton */
-.bouton-oeil {
-    display: flex;
-    padding: 0;
-    background: none;
-    border: none;
+.oeil {
     cursor: pointer;
-}
-
-/* contour visible quand on arrive dessus avec Tab */
-.bouton-oeil:focus-visible {
-    outline: 2px solid #1E3578;
-    border-radius: 4px;
-}
-
-/* bouton « Se connecter » invisible, placé en premier pour la touche Entrée */
-.bouton-cache {
-    position: absolute;
-    left: -9999px;
 }
 
 

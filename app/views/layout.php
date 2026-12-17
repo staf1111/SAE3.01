@@ -64,7 +64,8 @@ if (!isset($badges)) {
         <a class="logout" href="<?= BASE_URL ?>/index.php?page=deconnexion">Se déconnecter</a>
     </header>
 
-    <main>
+    <!-- classe propre au rôle : les styles ajoutés pour un rôle ne touchent pas les autres -->
+    <main class="espace-<?= htmlspecialchars($role) ?>">
         <?php if (!empty($message)): ?>
             <p class="flash flash-<?= $message['type'] ?>"><?= htmlspecialchars($message['texte']) ?></p>
         <?php endif; ?>

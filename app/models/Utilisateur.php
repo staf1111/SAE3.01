@@ -29,6 +29,39 @@ class Utilisateur
         return $requete->fetch();
     }
 
+    // informations affichées sur la page Mon profil (avec le mot de passe haché pour le changer)
+    public static function getProfil($idUtilisateur)
+    {
+        $bdd = BaseDeDonnees::getConnexion();
+        $requete = $bdd->prepare('SELECT id_utilisateur, nom, prenom, email, mot_de_passe FROM UTILISATEUR WHERE id_utilisateur = :id');
+        $requete->execute(['id' => $idUtilisateur]);
+
+        return $requete->fetch();
+    }
+
+    // id des administrateurs actifs (ils sont prévenus quand quelqu'un change son mot de passe)
+    public static function getAdministrateurs()
+    {
+        $bdd = BaseDeDonnees::getConnexion();
+        $requete = $bdd->query("
+            SELECT u.id_utilisateur
+            FROM UTILISATEUR u
+            JOIN POSSEDER p ON p.id_utilisateur = u.id_utilisateur
+            JOIN ROLE r ON r.id_role = p.id_role
+            WHERE r.libelle_role = 'Administrateur' AND u.statut_compte = 'actif'
+        ");
+
+        return $requete->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    // $motDePasse est déjà haché avec password_hash
+    public static function changerMotDePasse($idUtilisateur, $motDePasse)
+    {
+        $bdd = BaseDeDonnees::getConnexion();
+        $requete = $bdd->prepare('UPDATE UTILISATEUR SET mot_de_passe = :mdp WHERE id_utilisateur = :id');
+        $requete->execute(['mdp' => $motDePasse, 'id' => $idUtilisateur]);
+    }
+
     // renvoie la liste des rôles d'un utilisateur, par exemple ['Enseignant-chercheur', 'Participant']
     public static function getRoles($idUtilisateur)
     {
