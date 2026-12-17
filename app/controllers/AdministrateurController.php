@@ -26,134 +26,117 @@ class AdministrateurController
 
     public function journaux(): void
     {
-        $filtres = [
-            'tout'       => ['label' => 'Tout',       'nombre' => 1482],
-            'connexions' => ['label' => 'Connexions', 'nombre' => 640],
-            'actions'    => ['label' => 'Actions',    'nombre' => 824],
-            'erreurs'    => ['label' => 'Erreurs',    'nombre' => 18],
+        require_once __DIR__ . '/../models/Journal.php';
+
+        $onglets = [
+            'tout'     => 'Tout',
+            'reussies' => 'Connexions réussies',
+            'echecs'   => 'Échecs',
+            'en_cours' => 'Sessions en cours',
         ];
+        $rolesPossibles = ['Participant', 'Enseignant-chercheur', 'Administrateur'];
+
         $filtreActif = $_GET['filtre'] ?? 'tout';
-        $journaux = [
-            [
-                'heure'    => '14:32',
-                'nom'      => 'Claire Martin',
-                'role'     => 'Enseignant-chercheur',
-                'action'   => "Validation d'une inscription",
-                'ip'       => '192.168.4.21',
-                'session'  => '08:42 → en cours',
-                'resultat' => 'Succès',
-                'type'     => 'succes',
-            ],
-            [
-                'heure'    => '14:05',
-                'nom'      => 'Marc Leroy',
-                'role'     => 'Enseignant-chercheur',
-                'action'   => 'Créneau validé — Salle B-104',
-                'ip'       => '192.168.4.10',
-                'session'  => '08:05 → en cours',
-                'resultat' => 'Succès',
-                'type'     => 'succes',
-            ],
-            [
-                'heure'    => '12:47',
-                'nom'      => 'Léa Bernard',
-                'role'     => 'Participant',
-                'action'   => "Réservation d'un créneau",
-                'ip'       => '92.184.10.7',
-                'session'  => '12:40 → 12:52',
-                'resultat' => 'Succès',
-                'type'     => 'succes',
-            ],
-            [
-                'heure'    => '11:18',
-                'nom'      => 'Julie Moreau',
-                'role'     => 'Administrateur',
-                'action'   => 'Modification des paramètres',
-                'ip'       => '192.168.4.2',
-                'session'  => '09:00 → en cours',
-                'resultat' => 'Succès',
-                'type'     => 'succes',
-            ],
-            [
-                'heure'    => '08:31',
-                'nom'      => 'tom.nguyen@exemple.fr',
-                'role'     => 'Participant',
-                'action'   => 'Connexion — mot de passe incorrect ×5',
-                'ip'       => '81.250.3.14',
-                'session'  => '—',
-                'resultat' => 'Compte bloqué',
-                'type'     => 'alerte',
-            ],
-            [
-                'heure'    => '03:12',
-                'nom'      => 'inconnu',
-                'role'     => '—',
-                'action'   => '12 tentatives « admin »',
-                'ip'       => '185.220.101.7',
-                'session'  => '—',
-                'resultat' => 'IP bloquée',
-                'type'     => 'alerte',
-            ],
-            [
-                'heure'    => '02:00',
-                'nom'      => 'Système',
-                'role'     => 'Tâche automatique',
-                'action'   => 'Anonymisation RGPD — 4 comptes',
-                'ip'       => 'localhost',
-                'session'  => '02:00 → 02:01',
-                'resultat' => 'Succès',
-                'type'     => 'info',
-            ],
-            [
-                'heure'    => '01:45',
-                'nom'      => 'Nathalie Bouvier',
-                'role'     => 'Enseignant-chercheur',
-                'action'   => "Création d'une expérimentation",
-                'ip'       => '192.168.4.33',
-                'session'  => '01:30 → 01:50',
-                'resultat' => 'Succès',
-                'type'     => 'succes',
-            ],
-            [
-                'heure'    => '00:12',
-                'nom'      => 'hugo.bernard@etu.univ-lemans.fr',
-                'role'     => 'Participant',
-                'action'   => 'Connexion — mot de passe incorrect ×2',
-                'ip'       => '78.192.4.55',
-                'session'  => '—',
-                'resultat' => 'Échec',
-                'type'     => 'alerte',
-            ],
-        ];
+        if (!isset($onglets[$filtreActif])) {
+            $filtreActif = 'tout';
+        }
 
-        $parPage  = 7;
-        $total    = count($journaux);
-        $nbPages  = (int) ceil($total / $parPage);
-        $page     = (int) ($_GET['p'] ?? 1);
-        $page     = max(1, min($page, $nbPages));
+        $role = $_GET['role'] ?? '';
+        if (!in_array($role, $rolesPossibles)) {
+            $role = '';
+        }
 
-        $debut          = ($page - 1) * $parPage;
-        $journauxPage   = array_slice($journaux, $debut, $parPage);
+        $recherche = trim($_GET['q'] ?? '');
+
+        $filtres = [];
+        foreach ($onglets as $cle => $libelle) {
+            $filtres[$cle] = [
+                'label'  => $libelle,
+                'nombre' => Journal::compter(['etat' => $cle, 'recherche' => $recherche, 'role' => $role]),
+            ];
+        }
+
+        $criteres = ['etat' => $filtreActif, 'recherche' => $recherche, 'role' => $role];
+
+        $parPage = 10;
+        $total   = $filtres[$filtreActif]['nombre'];
+        $nbPages = max(1, (int) ceil($total / $parPage));
+        $page    = (int) ($_GET['p'] ?? 1);
+        $page    = max(1, min($page, $nbPages));
+        $debut   = ($page - 1) * $parPage;
+
+        $journauxPage = Journal::getPage($criteres, $parPage, $debut);
+
         $currentPage = 'journaux';
-        $contentView =  __DIR__ . '/../views/administrateur/admin_journaux.php';
+        $contentView = __DIR__ . '/../views/administrateur/admin_journaux.php';
         require __DIR__ . '/../views/layout.php';
     }
 
     public function utilisateurs(): void
     {
+        require_once __DIR__ . '/../models/GestionUtilisateurs.php';
 
-        $utilisateurs = [
-            ['prenom' => 'Claire',  'nom' => 'Martin',  'email' => 'claire.martin@univ-lemans.fr',   'role' => 'Enseignant-chercheur', 'equipe' => 'LIUM · IEIAH', 'derniere_connexion' => 'Auj. 08:42', 'statut' => 'actif'],
-            ['prenom' => 'Antoine', 'nom' => 'Petit',   'email' => 'antoine.petit@univ-lemans.fr',   'role' => 'Enseignant-chercheur', 'equipe' => 'LIUM · LST',   'derniere_connexion' => 'Auj. 09:10', 'statut' => 'actif'],
-            ['prenom' => 'Marc',    'nom' => 'Leroy',   'email' => 'marc.leroy@univ-lemans.fr',      'role' => 'Administrateur',       'equipe' => 'LIUM',         'derniere_connexion' => 'Hier 17:10', 'statut' => 'actif'],
-            ['prenom' => 'Léa',     'nom' => 'Bernard', 'email' => 'lea.bernard@etu.univ-lemans.fr', 'role' => 'Participant',          'equipe' => '—',            'derniere_connexion' => 'Auj. 12:40', 'statut' => 'actif'],
-            ['prenom' => 'Tom',     'nom' => 'Nguyen',  'email' => 'tom.nguyen@exemple.fr',          'role' => 'Participant',          'equipe' => '—',            'derniere_connexion' => '30 sept.',   'statut' => 'bloque'],
-            ['prenom' => 'Hugo',    'nom' => 'Bernard', 'email' => 'hugo.bernard@etu.univ-lemans.fr', 'role' => 'Participant',          'equipe' => '—',            'derniere_connexion' => 'Auj. 07:55', 'statut' => 'actif'],
-            ['prenom' => 'Nathalie', 'nom' => 'Bouvier', 'email' => 'nathalie.bouvier@univ-lemans.fr', 'role' => 'Enseignant-chercheur', 'equipe' => 'CREN',         'derniere_connexion' => 'Hier 15:02', 'statut' => 'actif'],
-        ];
+        $idAdmin = $_SESSION['id_utilisateur'];
+        $rolesBase = GestionUtilisateurs::getRoles();
+
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $idUtilisateur = (int) ($_POST['id_utilisateur'] ?? 0);
+
+            if (isset($_POST['changer_statut'])) {
+                $statut = $_POST['changer_statut'] == 'desactiver' ? 'désactivé' : 'actif';
+                if ($idUtilisateur == $idAdmin) {
+                    $_SESSION['message'] = ['type' => 'erreur', 'texte' => 'Vous ne pouvez pas désactiver votre propre compte.'];
+                } else {
+                    GestionUtilisateurs::changerStatut($idUtilisateur, $statut);
+                    $_SESSION['message'] = ['type' => 'succes', 'texte' => $statut == 'actif' ? 'Compte réactivé.' : 'Compte désactivé.'];
+                }
+            }
+
+            if (isset($_POST['action_role'])) {
+                try {
+                    GestionUtilisateurs::gererRole($idAdmin, $idUtilisateur, (int) $_POST['id_role'], $_POST['action_role']);
+                    $_SESSION['message'] = ['type' => 'succes', 'texte' => $_POST['action_role'] == 'ajouter' ? 'Rôle ajouté.' : 'Rôle retiré.'];
+                } catch (PDOException $e) {
+                    $_SESSION['message'] = ['type' => 'erreur', 'texte' => $e->errorInfo[2] ?? 'Erreur lors du changement de rôle.'];
+                }
+            }
+
+            if (isset($_POST['creer_utilisateur'])) {
+                $nom    = trim($_POST['nom'] ?? '');
+                $prenom = trim($_POST['prenom'] ?? '');
+                $email  = trim($_POST['email'] ?? '');
+                $mdp    = $_POST['mot_de_passe'] ?? '';
+                $idRole = (int) ($_POST['id_role'] ?? 0);
+
+                if ($nom == '' || $prenom == '' || mb_strlen($nom) > 50 || mb_strlen($prenom) > 50 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $_SESSION['message'] = ['type' => 'erreur', 'texte' => 'Nom, prénom (50 caractères max) et e-mail valide obligatoires.'];
+                } elseif (mb_strlen($mdp) < 8) {
+                    $_SESSION['message'] = ['type' => 'erreur', 'texte' => 'Le mot de passe doit faire au moins 8 caractères.'];
+                } elseif (!isset($rolesBase[$idRole])) {
+                    $_SESSION['message'] = ['type' => 'erreur', 'texte' => 'Rôle invalide.'];
+                } else {
+                    try {
+                        GestionUtilisateurs::creer($nom, $prenom, $email, $mdp, $idRole);
+                        $_SESSION['message'] = ['type' => 'succes', 'texte' => 'Compte créé.'];
+                    } catch (PDOException $e) {
+                        $_SESSION['message'] = ['type' => 'erreur', 'texte' => 'Cette adresse e-mail est déjà utilisée.'];
+                    }
+                }
+            }
+
+            $filtre = urlencode($_GET['filtre'] ?? 'tout');
+            $p = (int) ($_GET['p'] ?? 1);
+            header('Location: ' . BASE_URL . '/index.php?page=admin-utilisateurs&filtre=' . $filtre . '&p=' . $p);
+            exit;
+        }
+
+        $message = $_SESSION['message'] ?? null;
+        unset($_SESSION['message']);
+
+        $utilisateurs = GestionUtilisateurs::getTous();
 
         $filtres = [
-            'tout'        => ['label' => 'Tous',        'role' => null],
+            'tout'        => ['label' => 'Tous',         'role' => null],
             'participant' => ['label' => 'Participants', 'role' => 'Participant'],
             'enseignant'  => ['label' => 'Enseignants',  'role' => 'Enseignant-chercheur'],
             'admin'       => ['label' => 'Admins',       'role' => 'Administrateur'],
@@ -167,7 +150,7 @@ class AdministrateurController
         foreach ($filtres as $cle => $filtre) {
             $filtres[$cle]['nombre'] = 0;
             foreach ($utilisateurs as $u) {
-                if ($filtre['role'] === null || $u['role'] === $filtre['role']) {
+                if ($filtre['role'] === null || in_array($filtre['role'], explode(', ', $u['roles']))) {
                     $filtres[$cle]['nombre']++;
                 }
             }
@@ -176,25 +159,25 @@ class AdministrateurController
         $roleChoisi = $filtres[$filtreActif]['role'];
         $liste = [];
         foreach ($utilisateurs as $u) {
-            if ($roleChoisi === null || $u['role'] === $roleChoisi) {
+            if ($roleChoisi === null || in_array($roleChoisi, explode(', ', $u['roles']))) {
                 $liste[] = $u;
             }
         }
 
-        $parPage = 5;
+        $parPage = 8;
         $total   = count($liste);
         $nbPages = max(1, (int) ceil($total / $parPage));
-        $page     = (int) ($_GET['p'] ?? 1);
+        $page    = (int) ($_GET['p'] ?? 1);
         $page    = max(1, min($page, $nbPages));
         $debut   = ($page - 1) * $parPage;
         $utilisateursPage = array_slice($liste, $debut, $parPage);
 
         $roles = ['Participant', 'Enseignant-chercheur', 'Administrateur'];
         $permissions = [
-            "S'inscrire à une expérimentation"         => [true,  false, false],
-            'Créer / modifier ses expérimentations'    => [false, true,  false],
-            'Gérer les créneaux et les inscriptions'   => [false, true,  false],
-            'Consulter les statistiques'               => [false, true,  true],
+            "S'inscrire à une expérimentation"          => [true,  false, false],
+            'Créer / modifier ses expérimentations'     => [false, true,  false],
+            'Gérer les créneaux et les inscriptions'    => [false, true,  false],
+            'Consulter les statistiques'                => [false, true,  true],
             'Gérer les comptes, paramètres et journaux' => [false, false, true],
         ];
 
@@ -361,14 +344,58 @@ class AdministrateurController
 
     public function parametres(): void
     {
-        $parametres = [
-            'nom_application'                 => 'Gestion des expérimentations',
-            'email_contact'                   => 'experimentations@univ-lemans.fr',
-            'delai_annulation_heures'         => 24,
-            'nb_max_inscriptions_simultanees' => 5,
-            'duree_session_defaut_minutes'    => 30,
-            'taille_max_document_mo'          => 10,
+        require_once __DIR__ . '/../models/Parametre.php';
+
+        $libelles = [
+            'nom_application'                  => "Nom de l'application",
+            'email_contact'                    => 'E-mail de contact',
+            'langue_defaut'                    => 'Langue par défaut',
+            'delai_annulation_heures'          => "Délai d'annulation",
+            'nb_max_inscriptions_simultanees'  => 'Inscriptions simultanées max.',
+            'duree_session_defaut_minutes'     => 'Durée de session par défaut',
+            'validation_inscription_defaut'    => 'Validation des inscriptions',
+            'taille_max_document_mo'           => 'Taille max. des documents',
+            'duree_conservation_journal_jours' => 'Conservation des journaux',
+            'url_limesurvey'                   => 'Adresse LimeSurvey',
         ];
+
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $actuels = Parametre::getTous();
+            $erreurs = [];
+            $nbModifies = 0;
+
+            foreach ($libelles as $cle => $libelle) {
+                if (!isset($_POST[$cle])) {
+                    continue;
+                }
+                $valeur = trim($_POST[$cle]);
+                if ($valeur === ($actuels[$cle] ?? null)) {
+                    continue;
+                }
+                try {
+                    Parametre::modifier($_SESSION['id_utilisateur'], $cle, $valeur);
+                    $nbModifies++;
+                } catch (PDOException $e) {
+                    $erreurs[] = $libelle . ' : ' . ($e->errorInfo[2] ?? 'valeur refusée.');
+                }
+            }
+
+            if (!empty($erreurs)) {
+                $_SESSION['message'] = ['type' => 'erreur', 'texte' => implode(' ', $erreurs)];
+            } elseif ($nbModifies == 0) {
+                $_SESSION['message'] = ['type' => 'succes', 'texte' => 'Aucune modification.'];
+            } else {
+                $_SESSION['message'] = ['type' => 'succes', 'texte' => 'Paramètres enregistrés.'];
+            }
+
+            header('Location: ' . BASE_URL . '/index.php?page=admin-parametres');
+            exit;
+        }
+
+        $message = $_SESSION['message'] ?? null;
+        unset($_SESSION['message']);
+
+        $parametres = Parametre::getTous();
 
         $currentPage = 'parametres';
         $contentView = __DIR__ . '/../views/administrateur/admin_parametres.php';
