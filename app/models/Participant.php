@@ -6,6 +6,7 @@ require_once __DIR__ . '/BaseDeDonnees.php';
 class Participant
 {
     // expérimentations ouvertes auxquelles le participant n'est pas encore inscrit
+    // on enlève aussi celles dont il ne respecte pas les restrictions (genre, lunettes, langue)
     public static function getExperimentationsOuvertes($idParticipant)
     {
         $bdd = BaseDeDonnees::getConnexion();
@@ -15,9 +16,19 @@ class Participant
             WHERE id_experimentation NOT IN (
                 SELECT id_experimentation FROM INSCRIPTION WHERE id_utilisateur = :id
             )
+            AND id_experimentation IN (
+                SELECT e.id_experimentation
+                FROM EXPERIMENTATION e, UTILISATEUR u
+                WHERE u.id_utilisateur = :id2
+                AND (e.genre_requis IS NULL OR e.genre_requis = u.genre)
+                AND (e.lunettes_requises IS NULL OR e.lunettes_requises = u.porte_lunettes)
+                AND (e.id_langue_requise IS NULL OR e.id_langue_requise IN (
+                    SELECT id_langue FROM PARLER WHERE id_utilisateur = u.id_utilisateur
+                ))
+            )
             ORDER BY date_debut
         ');
-        $requete->execute(['id' => $idParticipant]);
+        $requete->execute(['id' => $idParticipant, 'id2' => $idParticipant]);
 
         return $requete->fetchAll();
     }

@@ -21,9 +21,8 @@ function lien($page)
     return BASE_URL . '/index.php?page=' . $page;
 }
 
-// onglets présents pour tous les rôles
+// onglet présent pour le participant et l'administrateur (l'enseignant a sa propre messagerie)
 $ongletMessagerie = ['label' => 'Messagerie', 'href' => '#', 'icon' => $icones['mail']];
-$ongletProfil = ['label' => 'Mon profil', 'href' => '#', 'icon' => $icones['utilisateur']];
 
 $menus = [];
 
@@ -42,8 +41,8 @@ $menus['enseignant'] = [
     'participants' => ['label' => 'Participants', 'href' => lien('participants'), 'icon' => $icones['utilisateurs']],
     'creneaux' => ['label' => 'Créneaux', 'href' => lien('creneaux'), 'icon' => $icones['calendrier']],
     'statistiques' => ['label' => 'Statistiques', 'href' => lien('statistiques'), 'icon' => $icones['graphique']],
-    'messagerie' => $ongletMessagerie,
-    'profil' => $ongletProfil,
+    'messagerie' => ['label' => 'Messagerie', 'href' => lien('messagerie-enseignant'), 'icon' => $icones['mail']],
+    'profil' => ['label' => 'Mon profil', 'href' => lien('profil-enseignant'), 'icon' => $icones['utilisateur']],
 ];
 
 $menus['admin'] = [

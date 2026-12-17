@@ -46,30 +46,17 @@
         <?php endif; ?>
 
         <form method="post" action="index.php?page=connexion">
-            <!-- bouton invisible : la touche Entrée déclenche le premier bouton du formulaire,
-                 il faut donc que ce soit « Se connecter » et pas l'œil -->
-            <button type="submit" class="bouton-cache" tabindex="-1" aria-hidden="true">Se connecter</button>
-
             <label for="email">Adresse e-mail</label>
             <div class="champ">
                 <img src="images/mail.png" alt="" class="icone">
-                <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" placeholder="prenom.nom@exemple.fr" required>
+                <input type="email" id="email" name="email" placeholder="prenom.nom@exemple.fr" required>
             </div>
 
             <label for="mot_de_passe">Mot de passe</label>
             <div class="champ">
                 <img src="images/cadenas.png" alt="" class="icone">
-                <?php if ($mdpVisible): ?>
-                    <input type="text" id="mot_de_passe" name="mot_de_passe" value="<?= htmlspecialchars($motDePasseAffiche) ?>" placeholder="••••••••" required>
-                    <button type="submit" name="oeil" value="cacher" formnovalidate class="bouton-oeil" aria-label="Masquer le mot de passe">
-                        <img src="images/voir_mdp_barre.png" alt="" class="icone">
-                    </button>
-                <?php else: ?>
-                    <input type="password" id="mot_de_passe" name="mot_de_passe" value="<?= htmlspecialchars($motDePasseAffiche) ?>" placeholder="••••••••" required>
-                    <button type="submit" name="oeil" value="afficher" formnovalidate class="bouton-oeil" aria-label="Afficher le mot de passe">
-                        <img src="images/voir_mdp.png" alt="" class="icone">
-                    </button>
-                <?php endif; ?>
+                <input type="password" id="mot_de_passe" name="mot_de_passe" placeholder="••••••••" required>
+                <img src="images/voir_mdp.png" alt="Afficher le mot de passe" class="icone oeil">
             </div>
 
             <div class="options">

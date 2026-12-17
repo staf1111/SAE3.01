@@ -1,9 +1,8 @@
 <?php
 session_start();
 
-// adresse du dossier public, lue dans config.php
-$config = require __DIR__ . '/../config.php';
-define('BASE_URL', $config['base_url']);
+// adresse du dossier public dans XAMPP (http://localhost/SAE3.01/public)
+define('BASE_URL', '/SAE3.01/public');
 
 require_once __DIR__ . '/../app/controllers/AuthController.php';
 require_once __DIR__ . '/../app/controllers/EnseignantController.php';
@@ -19,9 +18,15 @@ $routes = [
     'dashboard' => ['EnseignantController', 'dashboard', 'enseignant'],
     'experimentations' => ['EnseignantController', 'mesExperimentations', 'enseignant'],
     'experimentation' => ['EnseignantController', 'gererExperimentation', 'enseignant'],
+    'nouvelle-experimentation' => ['EnseignantController', 'nouvelleExperimentation', 'enseignant'],
+    'modifier-experimentation' => ['EnseignantController', 'modifierExperimentation', 'enseignant'],
+    'supprimer-experimentation' => ['EnseignantController', 'supprimerExperimentation', 'enseignant'],
     'changer-statut' => ['EnseignantController', 'changerStatut', 'enseignant'],
     'creneaux' => ['EnseignantController', 'mesCreneaux', 'enseignant'],
+    'participants' => ['EnseignantController', 'participants', 'enseignant'],
     'statistiques' => ['EnseignantController', 'statistiques', 'enseignant'],
+    'messagerie-enseignant' => ['EnseignantController', 'messagerie', 'enseignant'],
+    'profil-enseignant' => ['EnseignantController', 'profil', 'enseignant'],
 
     'accueil-participant' => ['ParticipantController', 'accueil', 'participant'],
     'experimentations-participant' => ['ParticipantController', 'experimentation', 'participant'],

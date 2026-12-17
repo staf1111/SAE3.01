@@ -37,7 +37,7 @@ $permissions      = $permissions ?? [];
 </div>
 <div class="filtres">
     <?php foreach ($filtres as $cle => $filtre): ?>
-        <a href="<?= lien('admin-utilisateurs') ?>&filtre=<?= $cle ?>"
+        <a href="index.php?c=administrateur&a=utilisateurs&filtre=<?= $cle ?>"
             class="filtre <?= $cle === $filtreActif ? 'actif' : '' ?>">
             <?= $filtre['label'] ?> (<?= number_format($filtre['nombre'], 0, ',', ' ') ?>)
         </a>
@@ -108,8 +108,8 @@ $permissions      = $permissions ?? [];
             <?= $total > 0 ? $debut + 1 : 0 ?>–<?= $debut + count($utilisateursPage) ?> sur <?= $total ?>
         </span>
 
-        <?php $lien = lien('admin-utilisateurs') . '&filtre=' . $filtreActif . '&p='; ?>
-            <div class="pagination">
+        <?php $lien = "index.php?c=administrateur&a=utilisateurs&filtre=$filtreActif&page="; ?>
+        <div class="pagination">
             <?php if ($page > 1): ?>
                 <a href="<?= $lien . ($page - 1) ?>" class="page-btn">Précédent</a>
             <?php else: ?>

@@ -129,7 +129,7 @@ class AdministrateurController
         $parPage  = 7;
         $total    = count($journaux);
         $nbPages  = (int) ceil($total / $parPage);
-        $page     = (int) ($_GET['p'] ?? 1);
+        $page     = (int) ($_GET['page'] ?? 1);
         $page     = max(1, min($page, $nbPages));
 
         $debut          = ($page - 1) * $parPage;
@@ -184,7 +184,7 @@ class AdministrateurController
         $parPage = 5;
         $total   = count($liste);
         $nbPages = max(1, (int) ceil($total / $parPage));
-        $page     = (int) ($_GET['p'] ?? 1);
+        $page    = (int) ($_GET['page'] ?? 1);
         $page    = max(1, min($page, $nbPages));
         $debut   = ($page - 1) * $parPage;
         $utilisateursPage = array_slice($liste, $debut, $parPage);

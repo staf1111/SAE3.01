@@ -5,5 +5,4 @@ return [
     'db'   => 'sae',
     'user' => 'root',
     'pass' => '',
-    'base_url' => '/SAE3.01/public',
 ];
