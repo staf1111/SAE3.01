@@ -1,6 +1,6 @@
 <?php
 $stats             = $stats ?? [];
-$connexionsParJour = $connexionsParJour ?? []; 
+$connexionsParJour = $connexionsParJour ?? [];
 $comptesParRole    = $comptesParRole ?? [];
 $compte_connexion_echoue = $compte_connexion_echoue ?? [];
 ?>
@@ -58,7 +58,7 @@ $maxRole  = max(1, max($comptesParRole ?: [0]));
 ?>
 <div class="graphiques">
 
-    
+
     <div class="panneau">
         <h2 class="panneau-titre">Connexions par jour</h2>
         <div class="diagramme">
