@@ -56,7 +56,7 @@
             <div class="champ">
                 <img src="images/cadenas.png" alt="" class="icone">
                 <input type="password" id="mot_de_passe" name="mot_de_passe" placeholder="••••••••" required>
-                <img src="images/voir_mdp.png" alt="Afficher le mot de passe" class="icone oeil">
+                <img src="images/voir_mdp_barre.png" alt="Afficher le mot de passe" class="icone oeil">
             </div>
 
             <div class="options">
